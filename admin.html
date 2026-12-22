@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffcc1f">
+<meta name="robots" content="noindex">
+<title>Zev Bot — Admin</title>
+<link rel="stylesheet" href="/zev.css">
+<style>
+.page{max-width:1240px}
+.word{margin-right:auto}
+.who{font-weight:800;background:var(--ink);color:var(--sun);border-radius:8px;padding:4px 10px;margin-left:14px;transform:rotate(2deg)}
+header .lhs{display:flex;align-items:center}
+.layout{display:grid;grid-template-columns:210px 1fr;gap:24px;margin-top:30px;align-items:start}
+.side{display:grid;gap:8px;position:sticky;top:16px}
+.side button{all:unset;cursor:pointer;display:flex;gap:8px;justify-content:space-between;align-items:center;font-weight:800;padding:10px 14px;border:var(--b);border-radius:12px;background:var(--paper);box-shadow:3px 3px 0 var(--ink)}
+.side button[aria-current]{background:var(--ink);color:var(--paper)}
+.side button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.badge{background:var(--hot);color:var(--ink);border:2px solid currentColor;border-radius:999px;font-size:13px;min-width:24px;text-align:center;padding:0 6px}
+.pg{display:grid;gap:18px}
+.pg h1{font-size:clamp(36px,4.5vw,52px)}
+.sub{font-weight:600;color:var(--lead);margin-top:-8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.sbox{background:var(--paper);border:var(--b);border-radius:16px;box-shadow:5px 5px 0 var(--ink);padding:14px 16px}
+.sbox b{display:block;font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.sbox span{font-weight:700;color:var(--muted);font-size:15px}
+.sbox:nth-child(1){background:var(--sky)}.sbox:nth-child(3){background:var(--chip)}
+.panel{background:var(--paper);border:var(--b);border-radius:18px;box-shadow:6px 6px 0 var(--ink);overflow:hidden}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:var(--b);background:var(--cream)}
+.ph h2{font-size:20px;letter-spacing:-.02em}
+.ph small{font-weight:700;color:var(--muted)}
+.pb{padding:16px}
+.pb.flush{padding:0;overflow-x:auto}
+.hist{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:2px dashed #e7dcb5}
+.hist:last-child{border-bottom:0}
+.ht{display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--ink);border-radius:8px;font-weight:800;background:var(--sky)}
+.ht.qr{background:var(--chip)}
+.hist .n{font:500 15px "JBMono",monospace}
+.hist .t{font-size:14px;font-weight:700;color:var(--muted)}
+.pc{border:var(--b);border-radius:16px;padding:14px 16px;display:grid;gap:8px;background:var(--paper)}
+.pc+.pc{margin-top:12px}
+.pc h3{font-size:19px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pc p{font-weight:600;color:var(--lead);overflow-wrap:anywhere}
+.pc .meta{font-size:14px;font-weight:700;color:var(--muted)}
+.pc a{font:500 13px "JBMono",monospace;overflow-wrap:anywhere}
+.acts{gap:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:800;padding:10px 14px;border-bottom:var(--b);white-space:nowrap}
+td{padding:10px 14px;border-bottom:2px solid #efe6c4;font-weight:600;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.m{font:500 13px "JBMono",monospace;word-break:break-all;min-width:200px}
+.st-linked{background:#d4f7e5}.st-pending{background:var(--chip)}.st-failed,.st-expired{background:#ffe3da}
+.form{display:grid;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f{display:grid;gap:6px}
+#sess-q{width:190px;height:40px}
+.mini{all:unset;cursor:pointer;font:800 13px "Bricolage";border:2px solid var(--ink);border-radius:7px;padding:1px 7px;margin-left:6px;background:var(--cream)}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.side{position:static;display:flex;overflow-x:auto;padding:2px 6px 8px 2px}.side button{flex:none}.two{grid-template-columns:1fr}.who{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="lhs"><a class="word" href="/" aria-label="Zev Bot home"><b>zev<i>~</i>bot</b></a><span class="who">Admin</span></div>
+    <nav class="keep" aria-label="Admin"><a class="pill" href="/">Site</a><button class="pill" type="button" onclick="doLogout()">Log out</button></nav>
+  </header>
+
+  <div class="layout">
+    <nav class="side" aria-label="Sections">
+      <button type="button" data-pg="dash" aria-current="page">Dashboard</button>
+      <button type="button" data-pg="pending">Pending <span class="badge" id="pb-badge" hidden></span></button>
+      <button type="button" data-pg="approved">Approved</button>
+      <button type="button" data-pg="add">Add plugin</button>
+      <button type="button" data-pg="sessions">Sessions</button>
+      <button type="button" data-pg="stats">Live stats</button>
+    </nav>
+
+    <main>
+      <section id="pg-dash" class="pg">
+        <h1>Dashboard</h1>
+        <div class="stats">
+          <div class="sbox"><b id="d-pair">–</b><span>Pair sessions</span></div>
+          <div class="sbox"><b id="d-qr">–</b><span>QR sessions</span></div>
+          <div class="sbox"><b id="d-pend">–</b><span>Pending plugins</span></div>
+          <div class="sbox"><b id="d-appr">–</b><span>Approved plugins</span></div>
+        </div>
+        <div class="panel"><div class="ph"><h2>Recent sessions</h2><button class="btn sm alt" type="button" onclick="loadDash()">Refresh</button></div><div class="pb" id="d-hist"><p class="empty">Loading…</p></div></div>
+        <div class="panel"><div class="ph"><h2>Pending submissions</h2><button class="btn sm alt" type="button" onclick="goto('pending')">View all</button></div><div class="pb" id="d-pending-preview"><p class="empty">Loading…</p></div></div>
+      </section>
+
+      <section id="pg-pending" class="pg" hidden>
+        <h1>Pending</h1>
+        <p class="sub">Approve or reject plugins people submitted.</p>
+        <div id="pending-list"><p class="empty">Loading…</p></div>
+      </section>
+
+      <section id="pg-approved" class="pg" hidden>
+        <h1>Approved</h1>
+        <p class="sub">Live on the public plugins page.</p>
+        <div class="panel"><div class="ph"><h2>All approved plugins</h2><small id="appr-count"></small></div>
+          <div class="pb flush"><table><thead><tr><th>#</th><th>Name</th><th>Type</th><th>Origin</th><th>Added</th><th><span class="sr">Actions</span></th></tr></thead>
+          <tbody id="appr-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></div>
+      </section>
+
+      <section id="pg-add" class="pg" hidden>
+        <h1>Add plugin</h1>
+        <p class="sub">Adds an owner plugin straight to the public page, no review.</p>
+        <div class="panel"><div class="pb form">
+          <div class="two">
+            <div class="f"><label for="a-name">Plugin name</label><input id="a-name" maxlength="60" placeholder="Sticker maker"></div>
+            <div class="f"><label for="a-type">Type</label><select id="a-type"><option value="">Choose a type</option><option value="utility">Utility</option><option value="download">Download</option><option value="media">Media</option><option value="fun">Fun</option><option value="group">Group</option><option value="general">General</option></select></div>
+          </div>
+          <div class="f"><label for="a-url">GitHub Gist URL</label><input id="a-url" placeholder="https://gist.github.com/COD-LUCAS/…"></div>
+          <div class="f"><label for="a-desc">Description</label><input id="a-desc" placeholder="What this plugin does"></div>
+          <div><button class="btn" type="button" id="add-btn" onclick="addManual()">Add plugin</button></div>
+        </div></div>
+      </section>
+
+      <section id="pg-sessions" class="pg" hidden>
+        <h1>Sessions</h1>
+        <p class="sub">Every pairing attempt: number, method, code, session ID, time and status.</p>
+        <div class="panel"><div class="ph"><h2>Login log <small id="sess-count"></small></h2>
+          <div class="acts"><input type="search" id="sess-q" placeholder="Search number" aria-label="Search number" oninput="searchSessions()"><button class="btn sm alt" type="button" onclick="loadSessions()">Refresh</button></div></div>
+          <div class="pb flush"><table><thead><tr><th>Number</th><th>Method</th><th>Code</th><th>Session ID</th><th>Time</th><th>Status</th></tr></thead>
+          <tbody id="sess-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></div>
+      </section>
+
+      <section id="pg-stats" class="pg" hidden>
+        <h1>Live stats</h1>
+        <p class="sub">From data/stats.json on the server.</p>
+        <div class="stats">
+          <div class="sbox"><b id="s-pair">–</b><span>Pair (shown)</span></div>
+          <div class="sbox"><b id="s-qr">–</b><span>QR (shown)</span></div>
+          <div class="sbox"><b id="s-total">–</b><span>Total</span></div>
+        </div>
+        <div class="panel"><div class="ph"><h2>Session history (last 30)</h2><button class="btn sm alt" type="button" onclick="loadStats()">Refresh</button></div><div class="pb" id="s-hist"><p class="empty">Loading…</p></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/zev.js"></script>
+<script>
+// The server only serves this page to a logged-in admin. A 401 from any API means the session ended: reload to the login page.
+const _fetch=window.fetch;
+window.fetch=(...a)=>_fetch(...a).then(r=>{if(r.status===401)location.reload();return r});
+const J=(u,o)=>fetch(u,o).then(r=>r.json());
+function doLogout(){fetch('/api/admin/logout',{method:'POST'}).finally(()=>location.reload())}
+
+const LOAD={dash:()=>loadDash(),pending:()=>loadPending(),approved:()=>loadApproved(),sessions:()=>loadSessions(),stats:()=>loadStats()};
+function goto(id){
+ document.querySelectorAll('.side button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.pg===id));
+ document.querySelectorAll('.pg').forEach(p=>p.hidden=p.id!=='pg-'+id);
+ LOAD[id]?.()}
+document.querySelectorAll('.side button').forEach(b=>b.onclick=()=>goto(b.dataset.pg));
+
+function ago(iso){if(!iso)return '—';const s=Math.floor((Date.now()-new Date(iso))/1000);if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';if(s<2592000)return Math.floor(s/86400)+'d ago';return Math.floor(s/2592000)+'mo ago'}
+const tags=p=>`<span class="tag">${x(p.type)}</span><span class="tag${p.origin==='owner'?' own':''}">${p.origin==='owner'?'Owner':'Third-party'}</span>`;
+const hist=(h,full)=>`<div class="hist"><span class="ht ${h.type==='pair'?'':'qr'}" title="${h.type==='pair'?'Pairing code':'QR'}">${h.type==='pair'?'P':'Q'}</span><span class="n">${x(h.phone)||'—'}</span><span class="t">${full?x(new Date(h.time).toLocaleString()):ago(h.time)}</span></div>`;
+const btns=id=>`<div class="acts"><button class="btn sm ok" type="button" onclick="approve('${x(id)}')">Approve</button><button class="btn sm no" type="button" onclick="reject('${x(id)}')">Reject</button></div>`;
+
+async function loadDash(){
+ try{const [sd,pd,ad]=await Promise.all([J('/api/stats'),J('/api/plugins/pending'),J('/api/plugins')]);
+  $('d-pair').textContent=sd.display_pair||'0';$('d-qr').textContent=sd.display_qr||'0';
+  const pl=pd.plugins||[];$('d-pend').textContent=pl.length;$('d-appr').textContent=(ad.plugins||[]).length;
+  $('pb-badge').textContent=pl.length;$('pb-badge').hidden=!pl.length;
+  const h=sd.history||[];$('d-hist').innerHTML=h.length?h.slice(0,12).map(i=>hist(i)).join(''):'<p class="empty">No sessions yet.</p>';
+  $('d-pending-preview').innerHTML=pl.length?pl.slice(0,3).map(p=>`<div class="pc"><h3>${x(p.name)} ${tags(p)}</h3><p>${x(String(p.description||'').slice(0,90))}${String(p.description||'').length>90?'…':''}</p>${btns(p.id)}</div>`).join(''):'<p class="empty">Nothing waiting.</p>'}
+ catch(_){$('d-hist').innerHTML='<p class="empty">Cannot reach the server.</p>'}}
+
+async function loadPending(){
+ try{const l=(await J('/api/plugins/pending')).plugins||[];
+  $('pending-list').innerHTML=l.length?l.map(p=>`<div class="pc" id="pc-${x(p.id)}"><h3>${x(p.name)} ${tags(p)}</h3><span class="meta">Submitted ${ago(p.submitted_at)}</span><p>${x(p.description)}</p><a href="${/^https:\/\//i.test(p.gist_url)?x(p.gist_url):'#'}" target="_blank" rel="noopener">${x(p.gist_url)}</a>${btns(p.id)}</div>`).join(''):'<div class="panel"><p class="empty">Nothing waiting for review.</p></div>'}
+ catch(_){$('pending-list').innerHTML='<p class="empty">Could not load.</p>'}}
+
+async function act(url,opts,okMsg){try{const d=await J(url,opts);if(d.success){toast(okMsg);loadDash();loadPending();loadApproved()}else toast(d.error||'Failed')}catch(_){toast('Network error')}}
+function approve(id){act('/api/plugins/approve/'+id,{method:'POST'},'Approved')}
+function reject(id){if(confirm('Reject and delete this plugin?'))act('/api/plugins/reject/'+id,{method:'POST'},'Rejected')}
+function del(id){if(confirm('Delete this plugin? It will be removed from the public page.'))act('/api/plugins/'+id,{method:'DELETE'},'Deleted')}
+
+async function loadApproved(){
+ const tb=$('appr-body');
+ try{const l=(await J('/api/plugins')).plugins||[];$('appr-count').textContent=l.length+' plugin'+(l.length===1?'':'s');
+  tb.innerHTML=l.length?l.map((p,i)=>`<tr><td>${i+1}</td><td><b>${x(p.name)}</b></td><td><span class="tag">${x(p.type)}</span></td><td><span class="tag${p.origin==='owner'?' own':''}">${p.origin==='owner'?'Owner':'Third-party'}</span></td><td>${ago(p.approved_at)}</td><td><button class="btn sm no" type="button" onclick="del('${x(p.id)}')">Delete</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No approved plugins.</td></tr>'}
+ catch(_){tb.innerHTML='<tr><td colspan="6" class="empty">Could not load.</td></tr>'}}
+
+async function addManual(){
+ const name=$('a-name').value.trim(),type=$('a-type').value,url=$('a-url').value.trim(),desc=$('a-desc').value.trim();
+ if(!name||!type||!url||!desc)return toast('Fill in every field');
+ const b=$('add-btn');b.disabled=true;b.textContent='Adding…';
+ try{const d=await J('/api/plugins/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,description:desc,gist_url:url,type})});
+  if(!d.success)return toast(d.error||'Failed');
+  toast('Added and live');['a-name','a-url','a-desc','a-type'].forEach(i=>$(i).value='');loadApproved();loadDash()}
+ catch(_){toast('Network error')}
+ finally{b.disabled=false;b.textContent='Add plugin'}}
+
+let sessTimer;
+function searchSessions(){clearTimeout(sessTimer);sessTimer=setTimeout(loadSessions,300)}
+async function loadSessions(){
+ const tb=$('sess-body');
+ try{const l=(await J('/api/admin/sessions?q='+encodeURIComponent($('sess-q').value.trim()))).sessions||[];
+  $('sess-count').textContent=l.length?'('+l.length+')':'';
+  tb.innerHTML=l.length?l.map(s=>`<tr><td><b>${s.number?'+'+x(s.number):'—'}</b></td><td>${s.method==='qr'?'QR':'Pair'}</td><td>${x(s.code)||'—'}</td>
+   <td class="m">${s.session_id?`<span>${x(s.session_id)}</span><button class="mini" type="button" data-copy>Copy</button>`:'—'}</td>
+   <td>${x(new Date(s.created_at).toLocaleString())}${s.linked_at?'<br>linked '+x(new Date(s.linked_at).toLocaleTimeString()):''}</td>
+   <td><span class="tag st-${x(s.status)}">${x(s.status)}</span></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No sessions recorded yet.</td></tr>'}
+ catch(_){tb.innerHTML='<tr><td colspan="6" class="empty">Could not load.</td></tr>'}}
+$('sess-body').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(b.previousElementSibling.textContent,'Session ID copied')});
+
+async function loadStats(){
+ try{const d=await J('/api/stats');$('s-pair').textContent=d.display_pair||'–';$('s-qr').textContent=d.display_qr||'–';$('s-total').textContent=d.display_total||'–';
+  const h=d.history||[];$('s-hist').innerHTML=h.length?h.map(i=>hist(i,true)).join(''):'<p class="empty">No sessions recorded yet.</p>'}
+ catch(_){$('s-hist').innerHTML='<p class="empty">Cannot reach the server.</p>'}}
+
+loadDash();
+setInterval(()=>{if(!$('pg-dash').hidden)loadDash()},30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffcc1f">
+<meta name="robots" content="noindex">
+<title>Zev Bot — Admin</title>
+<link rel="stylesheet" href="/zev.css">
+<style>
+.wrap{min-height:calc(100svh - 120px);display:grid;place-items:center}
+.card{width:min(440px,100%);display:grid;gap:14px}
+.card h1{font-size:44px}
+.card p{font-weight:600;color:var(--muted)}
+.btn{width:100%}
+</style>
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true"></div>
+<div class="page">
+  <header>
+    <a class="word" href="/" aria-label="Zev Bot home"><b>zev<i>~</i>bot</b></a>
+    <nav aria-label="Main"><a class="pill" href="/">Site</a></nav>
+  </header>
+  <div class="wrap">
+    <form class="card" id="lf">
+      <h1>Admin</h1>
+      <p>Enter your admin secret to continue.</p>
+      <label for="l-secret">Admin secret</label>
+      <input type="password" id="l-secret" autocomplete="current-password" required>
+      <p class="err" id="l-err" role="alert" hidden></p>
+      <button class="btn" type="submit" id="l-btn">Log in</button>
+      <p>The secret is the <code>ADMIN_SECRET</code> variable on your server.</p>
+    </form>
+  </div>
+</div>
+<script src="/zev.js"></script>
+<script>
+$('lf').addEventListener('submit',e=>{
+ e.preventDefault();const s=$('l-secret').value,err=$('l-err');if(!s)return;err.hidden=true;$('l-btn').disabled=true;
+ fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:s})})
+  .then(r=>r.json().then(d=>({ok:r.ok,d})))
+  .then(({ok,d})=>{if(ok)return location.reload();err.textContent=d.error||'Login failed.';err.hidden=false})
+  .catch(()=>{err.textContent='Cannot reach the server.';err.hidden=false})
+  .finally(()=>$('l-btn').disabled=false)});
+</script>
+</body>
+</html>
