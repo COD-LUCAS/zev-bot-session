@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: x-megatron
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: MONGODB_URI
+        sync: false        # MongoDB connection string (keeps plugins, stats and session log across restarts)
+      - key: ADMIN_SECRET
+        sync: false        # Admin panel password. No default: admin is disabled if unset
+      - key: BOT_TOKEN
+        sync: false        # Telegram bot token (optional)
